@@ -1,0 +1,15 @@
+Idea is a convolutionalLSTM to handle memory and two heads for movement and actions
+For the first section we use a compression
+
+3x5x5 flattened as 1x75
+ReLU layer compressed it to 1x27
+then reshape to 3x3x3
+send it through the ConvLSTM with kernel/filter of 3x2x2
+results in an output of 1x2x2
+
+Movement head?
+    1x2x2 flattened as 1x4 + health + paint + alliedTowers + money + round num so 1x9
+    normal regression to output 1x1 with floored value to map to an action 0-8 determining what direction
+Attack head
+    1x2x2 flattened as 1x4 + health + paint + alliedTowers + money + round num so 1x9
+    normal regression to output 1x1 0-25 determines where we are attacking according to our previous references

@@ -1,0 +1,116 @@
+Define a bunch of states that we can be in for each rat
+Also make each rat king neural network powered? we can fit a large ConvLSTM that also spawns and does actions
+
+
+
+Main idea is to have a bunch of states for rats and train a heuristic to determine what state
+
+We could do have multiple mini heads for each action or network for specific situations
+
+Might be interesting to allow the network to squeak out values and receive them allowing them to have communication
+we could have a single large model that outputs direction action and where to do it
+
+Baby rats
+ -> read squeak
+ -> read available squares
+ -> take last output and determine a turn direction
+ -> turn 
+ -> read available squares again -> this encoding process takes roughly 2k
+ -> all available square information
+ -> read our globals, our health, cheese amount, are we being thrown etc.
+ -> determine which action
+ -> Do that action so if it is throw we throw and etc. action space is alot smaller this year so it is better
+ -> two step network? first network determines action second determines location it appears everything is roughly adjacent
+ -> determine whether or not we should turn <- hardcode the turning to get a larger view? but this requires us to know where we want to go in the first place
+ -> determine which direction we should move
+ -> we also in turn squeak again
+
+Rat king
+    -> Governed by state machine
+    -> EXPLORE Our idea is to find cheese mines and park ourselves next to the cheese mines
+    -> RUN there are enemies or a cat we try to hide in places with walls
+    -> BREED a simple neural network tuned to determine when we should make more rats
+    -> DO_NOTHING we just sit there lol
+
+Normal LSTM are cheaper but you have to have row first for cheaper
+
+BIG LSTM convoluted map locations + first 20 robots + our own encoded information + squeak + last moves + rat king locations + game constants
+
+Encoder to encode robot to a smaller representation
+
+use unrolled switch based loops for lower bytecode
+
+method calls have an overhead of 1
+
+We use a dense layer to compress input to a small conv lstm
+
+baby rats have a small internal state machine determined by the network
+
+network determines state and what mechanics this is processed during first pass, if no action was chosen we run it after second pass
+e.g if we choose to attack someone we give them a list of attackable targets
+e.g if we choose to get cheese we give them a list of cheese locations we can act on
+e.g if we choose to transfer cheese we attempt to transfer N cheese to the first detected rat king
+
+movement uses new fully encoded information.
+
+OR not use the mecahnics??
+
+
+we do turn mechanic to get full view and then do movement and action processing
+
+BABY RAT networks
+-> alternatively cap robots processed to 20
+
+do first pass -> maybe we could afford a higher radius
+
+turn network -> last output, takes our encoded information, last LSTM hidden state, last squeak -> turns to the new direction
+
+do second pass -> again higher radius
+
+convolute our world view input
+
+convolution output + robot output + squeak + map height + map width + upgradecheese cost + dirt + global cheese + 5 encoded rat king locations + action network output + movement network output
+
+~roughly 90
+
+3 layer LSTM -> takes everything, convoluted world view, robots, who we are, last squeak, game constants, rat king locations, our last actions -> new hidden state
+
+action network -> determines first what action -> next where
+    this is a seperate network that chooses which index from a list to act on, BUT this is kinda of useless no? we can do a manual selection process instead we could convert it to a heuristic function
+
+
+    input-> what action we are doing, type of input so robot or map info, the information encoded
+
+movement network -> takes hidden state + our last move -> outputs a move
+
+squeak compression -> compress our hidden state -> squeak it out
+
+clear mapEncodings every 4 rounds
+
+for things that deal with encoded network for robots, network for map info's
+we also cache the encoding because it's expensive to encode
+
+we ALSO have two scan versions the one for turns and the one for pre turning
+
+exclude cheese mines in passability
+
+actions
+0. Do nothing
+1. Attack, gives it robots that are adjacent, spends two cheese to get 12 damage if possible
+2. Carry robot, gives adjacent robots,
+3. Throw robot, no given just attempts to throw the robot
+4. Drop Rat, gives empty spacepickups that we have seen because we can drop a rat anywhere
+5. Becomes the rat king
+6. Pickup cheese -> gives locations with cheese
+7. Transfer cheese -> gives locations with rat kings *this means we need to actually implement the rat king observation system* 
+8. Pickup dirt -> gives locations with dirt
+9. Place dirt -> gives locations with cheese
+10. Place Cat trap -> gives locations with cheese without dirt
+11. Place rat trap -> gives locations with cheese without dirt
+
+
+Fitness Function
+    Shaped Fitness -> 70% sparse reward + 30% dense reward
+    Sparse Reward -> Probably use the points function
+
+

@@ -1,0 +1,58 @@
+https://arxiv.org/pdf/1506.04214
+^ Implement this for a single layer
+https://godbolt.org/ <-- The best way to test bytecode
+https://ieeexplore.ieee.org/document/1369245
+
+
+Hidden states are the intermetiary inputs aka if there are 256 hidden states in a layer that means there are 256 cells within a layer
+We initialize with a hidden state vector of zero? but the sizes between hidden states aren't the same, that's why we pad the matrixes
+
+We zero pad around each hidden state before performing next CONV lstm
+
+Cell states are saved independently for each CONV LSTM
+
+cascading network? 
+10x10 -> 9x9 -> 8x8 -> 7x7-> 6x6 -> 6x5 -> 6x4 -> 6x3 -> 6x2 -> 6x1?
+
+Simple input first
+
+Input:
+    5x5x3
+        First is whether or not there is a wall in the way, 0 or 1
+        Second is whether or not there is an ememy, 0 or 1
+        Third is whether or not there is a friendly, 0 or 1
+
+Structure is going to be
+
+Initial Encoder
+    - Inputs 5x5xN
+    - Flatten automatically because we are actually just inputting things as 1D anyways and interpreting as 2-3D
+    - We flatten the input to its 2D version for convolution operations, why not just keep it as 2D?
+    - This takes the input of the world around it and performs the necessary CONVLSTM feature extraction
+    - Outputs a vector of 5x5xN with padded zeroes for extracted features
+
+Movement Predictor
+    - Inputs Encoder Output + global observations + local observations 
+    - Flattens 5x5xN to ((5x5xN) + global observations) x 1
+    - LSTM -> dense neural network
+    - Output 9 probabilities 
+Attack Predictor -> Use in a heuristic loop?
+    - Inputs Encoder Output + global observations + local observations
+    - Dense network
+    - Output single probability score for attack
+
+TODO
+    - Make a function to generically unroll matrix multiplication
+        - We use naive matrix multiplication because this yields less bytecode than optimized algorithms
+    - Sequencing class because we want to reused the inputs
+    - Sequences can embed other sequences and we parse them in order special sequences perform global operations like sigmoid, RELU, etc.
+    - Main idea is we have a sequence for pass through with sub sequences that define operations
+    - Way to define input maxtrixes and unrolls them into a single function line
+    - Way to define output maxtrixes and either condenses or leaves it as unrolled
+    - Way to reshape maxtrixes
+    - Way to do convolutions along with 3D convolutions
+    - Efficient implementation for function calls
+    - Bytecode estimator / instruction counter
+    - https://github.com/alisaaalehi/convolution_as_multiplication/blob/main/ConvAsMulExplained.pdf
+    - Use the lottery ticket hypothesis to create even more efficient matrixes
+    
